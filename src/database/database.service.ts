@@ -22,8 +22,14 @@ export class DatabaseService implements OnModuleDestroy {
       entities: [User, Product, Order],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: false,
-      poolSize: 10,
+      poolSize: 50,
       maxQueryExecutionTime: 10000,
+      extra: {
+        max: 50,
+        min: 5,
+        acquire: 30000,
+        idle: 10000,
+      },
     };
 
     const dataSource = new DataSource(options);
