@@ -1,0 +1,116 @@
+config:
+  target: 'http://localhost:3002'
+  phases:
+    - duration: 60
+      arrivalRate: 50
+      name: 'Warm up'
+    - duration: 300
+      arrivalRate: 100
+      name: 'Ramp up load'
+    - duration: 600
+      arrivalRate: 200
+      name: 'Sustained load'
+    - duration: 120
+      arrivalRate: 50
+      name: 'Ramp down'
+  defaults:
+    headers:
+      Host: 'tenant1.localhost'
+      x-tenant-id: 'tenant1-id'
+  plugins:
+    metrics-by-endpoint:
+      useOnlyRequestNames: true
+
+scenarios:
+  - name: 'User Operations'
+    weight: 30
+    flow:
+      - post:
+          url: '/users'
+          json:
+            email: 'user{{ $randomInt(1, 10000) }}@example.com'
+            firstName: 'User{{ $randomInt(1, 1000) }}'
+            lastName: 'Last{{ $randomInt(1, 1000) }}'
+            phone: '+1234567890'
+          capture:
+            - json: '$.id'
+              as: 'userId'
+      - get:
+          url: '/users/{{ userId }}'
+      - put:
+          url: '/users/{{ userId }}'
+          json:
+            firstName: 'UpdatedUser{{ $randomInt(1, 1000) }}'
+
+  - name: 'Product Operations'
+    weight: 30
+    flow:
+      - post:
+          url: '/products'
+          json:
+            name: 'Product{{ $randomInt(1, 10000) }}'
+            description: 'Description for product {{ $randomInt(1, 10000) }}'
+            price: '{{ $randomInt(10, 1000) }}.99'
+            stock: '{{ $randomInt(1, 100) }}'
+            category: 'Category{{ $randomInt(1, 10) }}'
+          capture:
+            - json: '$.id'
+              as: 'productId'
+      - get:
+          url: '/products/{{ productId }}'
+      - put:
+          url: '/products/{{ productId }}/stock'
+          json:
+            quantity: '{{ $randomInt(-10, 20) }}'
+
+  - name: 'Order Operations'
+    weight: 40
+    flow:
+      - post:
+          url: '/users'
+          json:
+            email: 'orderuser{{ $randomInt(1, 10000) }}@example.com'
+            firstName: 'OrderUser{{ $randomInt(1, 1000) }}'
+            lastName: 'OrderLast{{ $randomInt(1, 1000) }}'
+          capture:
+            - json: '$.id'
+              as: 'orderUserId'
+      - post:
+          url: '/products'
+          json:
+            name: 'OrderProduct{{ $randomInt(1, 10000) }}'
+            description: 'Description for order product {{ $randomInt(1, 10000) }}'
+            price: '{{ $randomInt(10, 500) }}.99'
+            stock: '{{ $randomInt(5, 50) }}'
+            category: 'OrderCategory{{ $randomInt(1, 5) }}'
+          capture:
+            - json: '$.id'
+              as: 'orderProductId'
+      - post:
+          url: '/orders'
+          json:
+            userId: '{{ orderUserId }}'
+            productId: '{{ orderProductId }}'
+            quantity: '{{ $randomInt(1, 5) }}'
+          capture:
+            - json: '$.id'
+              as: 'orderId'
+      - get:
+          url: '/orders/{{ orderId }}'
+      - put:
+          url: '/orders/{{ orderId }}/status'
+          json:
+            status: 'confirmed'
+
+  - name: 'Multi-Tenant Test'
+    weight: 10
+    flow:
+      - post:
+          url: '/users'
+          json:
+            email: 'multiuser{{ $randomInt(1, 10000) }}@example.com'
+            firstName: 'MultiUser{{ $randomInt(1, 1000) }}'
+            lastName: 'MultiLast{{ $randomInt(1, 1000) }}'
+          headers:
+            Host: 'tenant2.localhost'
+            x-tenant-id: 'tenant2-id'
