@@ -18,7 +18,8 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "load-test": "artillery run load-test.yml"
+    "load-test": "artillery run load-test.yml",
+    "load-test:report": "artillery run load-test.yml --output artillery-report.json && artillery report artillery-report.json --output artillery-report.html"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",

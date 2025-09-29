@@ -212,6 +212,8 @@ dump.rdb
 # Load test results
 artillery-report.html
 artillery-report.json
+artillery-report-*.html
+artillery-report-*.json
 
 # Docker
 .dockerignore

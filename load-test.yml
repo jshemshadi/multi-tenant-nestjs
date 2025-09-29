@@ -20,6 +20,9 @@ config:
   plugins:
     metrics-by-endpoint:
       useOnlyRequestNames: true
+    publish-metrics:
+      - type: html
+        output: artillery-report.html
 
 scenarios:
   - name: 'User Operations'
