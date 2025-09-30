@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseService } from './database.service';
 import { Tenant, TenantSchema } from '../entities/tenant.entity';
+import { RepositoryFactory } from './repositories/repository.factory';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { Tenant, TenantSchema } from '../entities/tenant.entity';
     ),
     MongooseModule.forFeature([{ name: Tenant.name, schema: TenantSchema }]),
   ],
-  providers: [DatabaseService],
-  exports: [DatabaseService],
+  providers: [DatabaseService, RepositoryFactory],
+  exports: [DatabaseService, RepositoryFactory],
 })
 export class DatabaseModule {}

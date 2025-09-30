@@ -1,29 +1,35 @@
 import { Injectable } from '@nestjs/common';
 import { Connection } from 'mongoose';
-import { Product, ProductDocument } from '../entities/product.entity';
+import { Product } from '../entities/product.entity';
+import { ProductRepository } from '../database/repositories/product.repository';
+import { RepositoryFactory } from '../database/repositories/repository.factory';
 
 @Injectable()
 export class ProductService {
+  constructor(private readonly repositoryFactory: RepositoryFactory) {}
+
   async createProduct(
     connection: Connection,
     productData: Partial<Product>
   ): Promise<Product> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    const product = new ProductModel(productData);
-    return await product.save();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.create(productData);
   }
 
   async getAllProducts(connection: Connection): Promise<Product[]> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.find().populate('orders').exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.findProductsWithOrders();
   }
 
   async getProductById(
     connection: Connection,
     id: string
   ): Promise<Product | null> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.findById(id).populate('orders').exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.findProductWithOrdersById(id);
   }
 
   async updateProduct(
@@ -31,32 +37,30 @@ export class ProductService {
     id: string,
     updateData: Partial<Product>
   ): Promise<Product | null> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.findByIdAndUpdate(id, updateData, { new: true })
-      .populate('orders')
-      .exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.findByIdAndUpdate(id, updateData);
   }
 
   async deleteProduct(connection: Connection, id: string): Promise<void> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    await ProductModel.findByIdAndDelete(id).exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    await productRepository.findByIdAndDelete(id);
   }
 
   async getActiveProducts(connection: Connection): Promise<Product[]> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.find({ isActive: true })
-      .populate('orders')
-      .exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.findActiveProducts();
   }
 
   async getProductsByCategory(
     connection: Connection,
     category: string
   ): Promise<Product[]> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.find({ category, isActive: true })
-      .populate('orders')
-      .exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.findByCategory(category);
   }
 
   async updateStock(
@@ -64,13 +68,8 @@ export class ProductService {
     id: string,
     quantity: number
   ): Promise<Product | null> {
-    const ProductModel = connection.model<ProductDocument>('Product');
-    return await ProductModel.findByIdAndUpdate(
-      id,
-      { $inc: { stock: quantity } },
-      { new: true }
-    )
-      .populate('orders')
-      .exec();
+    const productRepository =
+      this.repositoryFactory.createProductRepository(connection);
+    return await productRepository.updateStock(id, quantity);
   }
 }

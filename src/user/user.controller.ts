@@ -6,19 +6,22 @@ import {
   Delete,
   Body,
   Param,
-  Req,
   BadRequestException,
 } from '@nestjs/common';
-import { Request } from 'express';
 import { UserService } from './user.service';
 import { User } from '../entities/user.entity';
+import { TenantConnection } from '../database/decorators/connection.decorator';
+import { Connection } from 'mongoose';
 
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
-  async createUser(@Body() userData: Partial<User>, @Req() req: Request) {
+  async createUser(
+    @Body() userData: Partial<User>,
+    @TenantConnection() connection: Connection
+  ) {
     // Validate required fields
     if (!userData.email || !userData.firstName || !userData.lastName) {
       throw new BadRequestException(
@@ -26,25 +29,24 @@ export class UserController {
       );
     }
 
-    const connection = (req as any).connection;
     return await this.userService.createUser(connection, userData);
   }
 
   @Get()
-  async getAllUsers(@Req() req: Request) {
-    const connection = (req as any).connection;
+  async getAllUsers(@TenantConnection() connection: Connection) {
     return await this.userService.getAllUsers(connection);
   }
 
   @Get('active')
-  async getActiveUsers(@Req() req: Request) {
-    const connection = (req as any).connection;
+  async getActiveUsers(@TenantConnection() connection: Connection) {
     return await this.userService.getActiveUsers(connection);
   }
 
   @Get(':id')
-  async getUser(@Param('id') id: string, @Req() req: Request) {
-    const connection = (req as any).connection;
+  async getUser(
+    @Param('id') id: string,
+    @TenantConnection() connection: Connection
+  ) {
     return await this.userService.getUserById(connection, id);
   }
 
@@ -52,15 +54,16 @@ export class UserController {
   async updateUser(
     @Param('id') id: string,
     @Body() updateData: Partial<User>,
-    @Req() req: Request
+    @TenantConnection() connection: Connection
   ) {
-    const connection = (req as any).connection;
     return await this.userService.updateUser(connection, id, updateData);
   }
 
   @Delete(':id')
-  async deleteUser(@Param('id') id: string, @Req() req: Request) {
-    const connection = (req as any).connection;
+  async deleteUser(
+    @Param('id') id: string,
+    @TenantConnection() connection: Connection
+  ) {
     await this.userService.deleteUser(connection, id);
     return { message: 'User deleted successfully' };
   }

@@ -1,9 +1,8 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { MongooseModule, MongooseModuleOptions } from '@nestjs/mongoose';
 import { Connection, createConnection } from 'mongoose';
-import { User, UserSchema } from '../entities/user.entity';
-import { Product, ProductSchema } from '../entities/product.entity';
-import { Order, OrderSchema } from '../entities/order.entity';
+import { UserSchema } from '../entities/user.entity';
+import { ProductSchema } from '../entities/product.entity';
+import { OrderSchema } from '../entities/order.entity';
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
@@ -24,9 +23,9 @@ export class DatabaseService implements OnModuleDestroy {
     });
 
     // Register schemas for this connection
-    connection.model('User', UserSchema);
-    connection.model('Product', ProductSchema);
-    connection.model('Order', OrderSchema);
+    const UserModel = connection.model('User', UserSchema);
+    const ProductModel = connection.model('Product', ProductSchema);
+    const OrderModel = connection.model('Order', OrderSchema);
 
     this.connections.set(tenantId, connection);
     console.log(`MongoDB connection created for tenant: ${tenantId}`);
