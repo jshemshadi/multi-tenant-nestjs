@@ -1,35 +1,27 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
-import { Order } from './order.entity';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
 
-@Entity('products')
+export type ProductDocument = Product & Document;
+
+@Schema({ timestamps: true })
 export class Product {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
+  @Prop({ required: true })
   name: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Prop()
   description: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Prop({ required: true, type: Number })
   price: number;
 
-  @Column({ type: 'int', default: 0 })
+  @Prop({ default: 0, type: Number })
   stock: number;
 
-  @Column({ nullable: true })
+  @Prop()
   category: string;
 
-  @Column({ default: true })
+  @Prop({ default: true })
   isActive: boolean;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @OneToMany(() => Order, order => order.product)
-  orders: Order[];
 }
+
+export const ProductSchema = SchemaFactory.createForClass(Product);

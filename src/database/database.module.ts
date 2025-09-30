@@ -1,21 +1,19 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseService } from './database.service';
-import { Tenant } from '../entities/tenant.entity';
+import { Tenant, TenantSchema } from '../entities/tenant.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.MASTER_DB_HOST || 'localhost',
-      port: parseInt(process.env.MASTER_DB_PORT) || 5432,
-      username: process.env.MASTER_DB_USERNAME || 'postgres',
-      password: process.env.MASTER_DB_PASSWORD || 'Welcome110',
-      database: process.env.MASTER_DB_NAME || 'master_db',
-      entities: [Tenant],
-      synchronize: process.env.NODE_ENV !== 'production',
-      logging: false,
-    }),
+    MongooseModule.forRoot(
+      process.env.MASTER_DB_URL || 'mongodb://localhost:27017/master_db',
+      {
+        maxPoolSize: 50,
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+      }
+    ),
+    MongooseModule.forFeature([{ name: Tenant.name, schema: TenantSchema }]),
   ],
   providers: [DatabaseService],
   exports: [DatabaseService],

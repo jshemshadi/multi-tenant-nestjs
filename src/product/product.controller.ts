@@ -28,20 +28,20 @@ export class ProductController {
       throw new BadRequestException('Name and price are required fields');
     }
 
-    const dataSource = (req as any).dataSource;
-    return await this.productService.createProduct(dataSource, productData);
+    const connection = (req as any).connection;
+    return await this.productService.createProduct(connection, productData);
   }
 
   @Get()
   async getAllProducts(@Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.productService.getAllProducts(dataSource);
+    const connection = (req as any).connection;
+    return await this.productService.getAllProducts(connection);
   }
 
   @Get('active')
   async getActiveProducts(@Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.productService.getActiveProducts(dataSource);
+    const connection = (req as any).connection;
+    return await this.productService.getActiveProducts(connection);
   }
 
   @Get('category/:category')
@@ -49,17 +49,17 @@ export class ProductController {
     @Param('category') category: string,
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
+    const connection = (req as any).connection;
     return await this.productService.getProductsByCategory(
-      dataSource,
+      connection,
       category
     );
   }
 
   @Get(':id')
   async getProduct(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.productService.getProductById(dataSource, id);
+    const connection = (req as any).connection;
+    return await this.productService.getProductById(connection, id);
   }
 
   @Put(':id')
@@ -68,8 +68,8 @@ export class ProductController {
     @Body() updateData: Partial<Product>,
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
-    return await this.productService.updateProduct(dataSource, id, updateData);
+    const connection = (req as any).connection;
+    return await this.productService.updateProduct(connection, id, updateData);
   }
 
   @Put(':id/stock')
@@ -78,14 +78,14 @@ export class ProductController {
     @Body() body: { quantity: number },
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
-    return await this.productService.updateStock(dataSource, id, body.quantity);
+    const connection = (req as any).connection;
+    return await this.productService.updateStock(connection, id, body.quantity);
   }
 
   @Delete(':id')
   async deleteProduct(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    await this.productService.deleteProduct(dataSource, id);
+    const connection = (req as any).connection;
+    await this.productService.deleteProduct(connection, id);
     return { message: 'Product deleted successfully' };
   }
 }

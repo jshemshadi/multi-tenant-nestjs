@@ -1,51 +1,54 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, Repository } from 'typeorm';
-import { User } from '../entities/user.entity';
+import { Connection, Model } from 'mongoose';
+import { User, UserDocument } from '../entities/user.entity';
 
 @Injectable()
 export class UserService {
-  async createUser(dataSource: DataSource, userData: Partial<User>): Promise<User> {
-    const userRepository = dataSource.getRepository(User);
-    const user = userRepository.create(userData);
-    return await userRepository.save(user);
+  async createUser(
+    connection: Connection,
+    userData: Partial<User>
+  ): Promise<User> {
+    const UserModel = connection.model<UserDocument>('User');
+    const user = new UserModel(userData);
+    return await user.save();
   }
 
-  async getAllUsers(dataSource: DataSource): Promise<User[]> {
-    const userRepository = dataSource.getRepository(User);
-    return await userRepository.find({
-      relations: ['orders'],
-    });
+  async getAllUsers(connection: Connection): Promise<User[]> {
+    const UserModel = connection.model<UserDocument>('User');
+    return await UserModel.find().populate('orders').exec();
   }
 
-  async getUserById(dataSource: DataSource, id: string): Promise<User | null> {
-    const userRepository = dataSource.getRepository(User);
-    return await userRepository.findOne({
-      where: { id },
-      relations: ['orders'],
-    });
+  async getUserById(connection: Connection, id: string): Promise<User | null> {
+    const UserModel = connection.model<UserDocument>('User');
+    return await UserModel.findById(id).populate('orders').exec();
   }
 
-  async getUserByEmail(dataSource: DataSource, email: string): Promise<User | null> {
-    const userRepository = dataSource.getRepository(User);
-    return await userRepository.findOne({ where: { email } });
+  async getUserByEmail(
+    connection: Connection,
+    email: string
+  ): Promise<User | null> {
+    const UserModel = connection.model<UserDocument>('User');
+    return await UserModel.findOne({ email }).exec();
   }
 
-  async updateUser(dataSource: DataSource, id: string, updateData: Partial<User>): Promise<User | null> {
-    const userRepository = dataSource.getRepository(User);
-    await userRepository.update(id, updateData);
-    return await this.getUserById(dataSource, id);
+  async updateUser(
+    connection: Connection,
+    id: string,
+    updateData: Partial<User>
+  ): Promise<User | null> {
+    const UserModel = connection.model<UserDocument>('User');
+    return await UserModel.findByIdAndUpdate(id, updateData, { new: true })
+      .populate('orders')
+      .exec();
   }
 
-  async deleteUser(dataSource: DataSource, id: string): Promise<void> {
-    const userRepository = dataSource.getRepository(User);
-    await userRepository.delete(id);
+  async deleteUser(connection: Connection, id: string): Promise<void> {
+    const UserModel = connection.model<UserDocument>('User');
+    await UserModel.findByIdAndDelete(id).exec();
   }
 
-  async getActiveUsers(dataSource: DataSource): Promise<User[]> {
-    const userRepository = dataSource.getRepository(User);
-    return await userRepository.find({
-      where: { isActive: true },
-      relations: ['orders'],
-    });
+  async getActiveUsers(connection: Connection): Promise<User[]> {
+    const UserModel = connection.model<UserDocument>('User');
+    return await UserModel.find({ isActive: true }).populate('orders').exec();
   }
 }

@@ -1,53 +1,39 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { User } from './user.entity';
-import { Product } from './product.entity';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Types } from 'mongoose';
 
 export enum OrderStatus {
   PENDING = 'pending',
   CONFIRMED = 'confirmed',
   SHIPPED = 'shipped',
   DELIVERED = 'delivered',
-  CANCELLED = 'cancelled'
+  CANCELLED = 'cancelled',
 }
 
-@Entity('orders')
+export type OrderDocument = Order & Document;
+
+@Schema({ timestamps: true })
 export class Order {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
+  userId: Types.ObjectId;
 
-  @Column({ type: 'uuid' })
-  userId: string;
+  @Prop({ required: true, type: Types.ObjectId, ref: 'Product' })
+  productId: Types.ObjectId;
 
-  @Column({ type: 'uuid' })
-  productId: string;
-
-  @Column({ type: 'int' })
+  @Prop({ required: true, type: Number })
   quantity: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Prop({ required: true, type: Number })
   totalPrice: number;
 
-  @Column({
-    type: 'enum',
-    enum: OrderStatus,
-    default: OrderStatus.PENDING
+  @Prop({
+    type: String,
+    enum: Object.values(OrderStatus),
+    default: OrderStatus.PENDING,
   })
   status: OrderStatus;
 
-  @Column({ type: 'text', nullable: true })
+  @Prop()
   notes: string;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @ManyToOne(() => User, user => user.orders)
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @ManyToOne(() => Product, product => product.orders)
-  @JoinColumn({ name: 'productId' })
-  product: Product;
 }
+
+export const OrderSchema = SchemaFactory.createForClass(Order);

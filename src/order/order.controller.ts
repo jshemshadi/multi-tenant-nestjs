@@ -31,20 +31,20 @@ export class OrderController {
       throw new BadRequestException('Quantity must be greater than 0');
     }
 
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.createOrder(dataSource, orderData);
+    const connection = (req as any).connection;
+    return await this.orderService.createOrder(connection, orderData);
   }
 
   @Get()
   async getAllOrders(@Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.getAllOrders(dataSource);
+    const connection = (req as any).connection;
+    return await this.orderService.getAllOrders(connection);
   }
 
   @Get('user/:userId')
   async getOrdersByUser(@Param('userId') userId: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.getOrdersByUser(dataSource, userId);
+    const connection = (req as any).connection;
+    return await this.orderService.getOrdersByUser(connection, userId);
   }
 
   @Get('status/:status')
@@ -52,14 +52,14 @@ export class OrderController {
     @Param('status') status: OrderStatus,
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.getOrdersByStatus(dataSource, status);
+    const connection = (req as any).connection;
+    return await this.orderService.getOrdersByStatus(connection, status);
   }
 
   @Get(':id')
   async getOrder(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.getOrderById(dataSource, id);
+    const connection = (req as any).connection;
+    return await this.orderService.getOrderById(connection, id);
   }
 
   @Put(':id')
@@ -68,8 +68,8 @@ export class OrderController {
     @Body() updateData: Partial<Order>,
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
-    return await this.orderService.updateOrder(dataSource, id, updateData);
+    const connection = (req as any).connection;
+    return await this.orderService.updateOrder(connection, id, updateData);
   }
 
   @Put(':id/status')
@@ -78,9 +78,9 @@ export class OrderController {
     @Body() body: { status: OrderStatus },
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
+    const connection = (req as any).connection;
     return await this.orderService.updateOrderStatus(
-      dataSource,
+      connection,
       id,
       body.status
     );
@@ -88,8 +88,8 @@ export class OrderController {
 
   @Delete(':id')
   async deleteOrder(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    await this.orderService.deleteOrder(dataSource, id);
+    const connection = (req as any).connection;
+    await this.orderService.deleteOrder(connection, id);
     return { message: 'Order deleted successfully' };
   }
 }

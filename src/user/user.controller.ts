@@ -26,26 +26,26 @@ export class UserController {
       );
     }
 
-    const dataSource = (req as any).dataSource;
-    return await this.userService.createUser(dataSource, userData);
+    const connection = (req as any).connection;
+    return await this.userService.createUser(connection, userData);
   }
 
   @Get()
   async getAllUsers(@Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.userService.getAllUsers(dataSource);
+    const connection = (req as any).connection;
+    return await this.userService.getAllUsers(connection);
   }
 
   @Get('active')
   async getActiveUsers(@Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.userService.getActiveUsers(dataSource);
+    const connection = (req as any).connection;
+    return await this.userService.getActiveUsers(connection);
   }
 
   @Get(':id')
   async getUser(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    return await this.userService.getUserById(dataSource, id);
+    const connection = (req as any).connection;
+    return await this.userService.getUserById(connection, id);
   }
 
   @Put(':id')
@@ -54,14 +54,14 @@ export class UserController {
     @Body() updateData: Partial<User>,
     @Req() req: Request
   ) {
-    const dataSource = (req as any).dataSource;
-    return await this.userService.updateUser(dataSource, id, updateData);
+    const connection = (req as any).connection;
+    return await this.userService.updateUser(connection, id, updateData);
   }
 
   @Delete(':id')
   async deleteUser(@Param('id') id: string, @Req() req: Request) {
-    const dataSource = (req as any).dataSource;
-    await this.userService.deleteUser(dataSource, id);
+    const connection = (req as any).connection;
+    await this.userService.deleteUser(connection, id);
     return { message: 'User deleted successfully' };
   }
 }

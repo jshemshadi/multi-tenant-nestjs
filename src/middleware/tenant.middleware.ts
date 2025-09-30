@@ -45,7 +45,7 @@ export class TenantMiddleware implements NestMiddleware {
           domain: domain || 'localhost',
           databaseUrl:
             process.env.DEFAULT_DATABASE_URL ||
-            'postgresql://postgres:Welcome110@localhost:5432/default_db',
+            'mongodb://localhost:27017/default_db',
           settings: {},
         };
 
@@ -67,14 +67,14 @@ export class TenantMiddleware implements NestMiddleware {
       const tenant = JSON.parse(tenantConfig);
 
       // Get or create database connection for this tenant
-      const dataSource = await this.databaseService.getConnection(
+      const connection = await this.databaseService.getConnection(
         tenant.id,
         tenant.databaseUrl
       );
 
       // Attach tenant info and database connection to request
       (req as any).tenant = tenant;
-      (req as any).dataSource = dataSource;
+      (req as any).connection = connection;
 
       next();
     } catch (error) {

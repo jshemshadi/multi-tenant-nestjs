@@ -1,52 +1,45 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { DataSource, DataSourceOptions } from 'typeorm';
-import { User } from '../entities/user.entity';
-import { Product } from '../entities/product.entity';
-import { Order } from '../entities/order.entity';
+import { MongooseModule, MongooseModuleOptions } from '@nestjs/mongoose';
+import { Connection, createConnection } from 'mongoose';
+import { User, UserSchema } from '../entities/user.entity';
+import { Product, ProductSchema } from '../entities/product.entity';
+import { Order, OrderSchema } from '../entities/order.entity';
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
-  private connections: Map<string, DataSource> = new Map();
+  private connections: Map<string, Connection> = new Map();
 
   async getConnection(
     tenantId: string,
     databaseUrl: string
-  ): Promise<DataSource> {
+  ): Promise<Connection> {
     if (this.connections.has(tenantId)) {
       return this.connections.get(tenantId)!;
     }
 
-    const options: DataSourceOptions = {
-      type: 'postgres',
-      url: databaseUrl,
-      entities: [User, Product, Order],
-      synchronize: process.env.NODE_ENV !== 'production',
-      logging: false,
-      poolSize: 50,
-      maxQueryExecutionTime: 10000,
-      extra: {
-        max: 50,
-        min: 5,
-        acquire: 30000,
-        idle: 10000,
-      },
-    };
+    const connection = await createConnection(databaseUrl, {
+      maxPoolSize: 50,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+    });
 
-    const dataSource = new DataSource(options);
-    await dataSource.initialize();
+    // Register schemas for this connection
+    connection.model('User', UserSchema);
+    connection.model('Product', ProductSchema);
+    connection.model('Order', OrderSchema);
 
-    this.connections.set(tenantId, dataSource);
-    console.log(`Database connection created for tenant: ${tenantId}`);
+    this.connections.set(tenantId, connection);
+    console.log(`MongoDB connection created for tenant: ${tenantId}`);
 
-    return dataSource;
+    return connection;
   }
 
   async closeConnection(tenantId: string): Promise<void> {
     const connection = this.connections.get(tenantId);
-    if (connection && connection.isInitialized) {
-      await connection.destroy();
+    if (connection) {
+      await connection.close();
       this.connections.delete(tenantId);
-      console.log(`Database connection closed for tenant: ${tenantId}`);
+      console.log(`MongoDB connection closed for tenant: ${tenantId}`);
     }
   }
 
