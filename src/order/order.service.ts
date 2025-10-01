@@ -1,27 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { Connection } from 'mongoose';
+import { Model } from 'mongoose';
 import { Order, OrderStatus } from '../entities/order.entity';
-import { OrderRepository } from '../database/repositories/order.repository';
-import { ProductRepository } from '../database/repositories/product.repository';
-import { RepositoryFactory } from '../database/repositories/repository.factory';
+import { DynamicModelProvider } from '../database/dynamic-model.provider';
 
 @Injectable()
 export class OrderService {
-  constructor(private readonly repositoryFactory: RepositoryFactory) {}
+  constructor(private readonly dynamicModelProvider: DynamicModelProvider) {}
 
-  async createOrder(
-    connection: Connection,
-    orderData: Partial<Order>
-  ): Promise<Order> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
+  async createOrder(orderData: Partial<Order>): Promise<Order> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    const productModel = this.dynamicModelProvider.getProductModel();
 
     // Check product availability
-    const product = await productRepository.findById(
-      orderData.productId!.toString()
-    );
+    const product = await productModel
+      .findById(orderData.productId!.toString())
+      .exec();
     if (!product) {
       throw new Error('Product not found');
     }
@@ -33,76 +26,81 @@ export class OrderService {
     // Calculate total price
     const totalPrice = product.price * orderData.quantity!;
 
-    const order = await orderRepository.create({
+    const order = new orderModel({
       ...orderData,
       totalPrice,
     });
 
+    const savedOrder = await order.save();
+
     // Update product stock
-    await productRepository.updateStock(
-      orderData.productId!.toString(),
-      -orderData.quantity!
-    );
+    await productModel
+      .findByIdAndUpdate(orderData.productId!.toString(), {
+        $inc: { stock: -orderData.quantity! },
+      })
+      .exec();
 
-    return order;
+    return savedOrder;
   }
 
-  async getAllOrders(connection: Connection): Promise<Order[]> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.findOrdersWithDetails();
+  async getAllOrders(): Promise<Order[]> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel.find().populate('user').populate('product').exec();
   }
 
-  async getOrderById(
-    connection: Connection,
-    id: string
-  ): Promise<Order | null> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.findOrderWithDetailsById(id);
+  async getOrderById(id: string): Promise<Order | null> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel
+      .findById(id)
+      .populate('user')
+      .populate('product')
+      .exec();
   }
 
-  async getOrdersByUser(
-    connection: Connection,
-    userId: string
-  ): Promise<Order[]> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.findByUser(userId);
+  async getOrdersByUser(userId: string): Promise<Order[]> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel
+      .find({ userId })
+      .populate('user')
+      .populate('product')
+      .exec();
   }
 
   async updateOrderStatus(
-    connection: Connection,
     id: string,
     status: OrderStatus
   ): Promise<Order | null> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.updateStatus(id, status);
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel
+      .findByIdAndUpdate(id, { status }, { new: true })
+      .populate('user')
+      .populate('product')
+      .exec();
   }
 
   async updateOrder(
-    connection: Connection,
     id: string,
     updateData: Partial<Order>
   ): Promise<Order | null> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.findByIdAndUpdate(id, updateData);
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel
+      .findByIdAndUpdate(id, updateData, { new: true })
+      .populate('user')
+      .populate('product')
+      .exec();
   }
 
-  async deleteOrder(connection: Connection, id: string): Promise<void> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    await orderRepository.findByIdAndDelete(id);
+  async deleteOrder(id: string): Promise<void> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    await orderModel.findByIdAndDelete(id).exec();
   }
 
-  async getOrdersByStatus(
-    connection: Connection,
-    status: OrderStatus
-  ): Promise<Order[]> {
-    const orderRepository =
-      this.repositoryFactory.createOrderRepository(connection);
-    return await orderRepository.findByStatus(status);
+  async getOrdersByStatus(status: OrderStatus): Promise<Order[]> {
+    const orderModel = this.dynamicModelProvider.getOrderModel();
+    return await orderModel
+      .find({ status })
+      .populate('user')
+      .populate('product')
+      .exec();
   }
 }

@@ -10,18 +10,13 @@ import {
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { User } from '../entities/user.entity';
-import { TenantConnection } from '../database/decorators/connection.decorator';
-import { Connection } from 'mongoose';
 
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
-  async createUser(
-    @Body() userData: Partial<User>,
-    @TenantConnection() connection: Connection
-  ) {
+  async createUser(@Body() userData: Partial<User>) {
     // Validate required fields
     if (!userData.email || !userData.firstName || !userData.lastName) {
       throw new BadRequestException(
@@ -29,42 +24,32 @@ export class UserController {
       );
     }
 
-    return await this.userService.createUser(connection, userData);
+    return await this.userService.createUser(userData);
   }
 
   @Get()
-  async getAllUsers(@TenantConnection() connection: Connection) {
-    return await this.userService.getAllUsers(connection);
+  async getAllUsers() {
+    return await this.userService.getAllUsers();
   }
 
   @Get('active')
-  async getActiveUsers(@TenantConnection() connection: Connection) {
-    return await this.userService.getActiveUsers(connection);
+  async getActiveUsers() {
+    return await this.userService.getActiveUsers();
   }
 
   @Get(':id')
-  async getUser(
-    @Param('id') id: string,
-    @TenantConnection() connection: Connection
-  ) {
-    return await this.userService.getUserById(connection, id);
+  async getUser(@Param('id') id: string) {
+    return await this.userService.getUserById(id);
   }
 
   @Put(':id')
-  async updateUser(
-    @Param('id') id: string,
-    @Body() updateData: Partial<User>,
-    @TenantConnection() connection: Connection
-  ) {
-    return await this.userService.updateUser(connection, id, updateData);
+  async updateUser(@Param('id') id: string, @Body() updateData: Partial<User>) {
+    return await this.userService.updateUser(id, updateData);
   }
 
   @Delete(':id')
-  async deleteUser(
-    @Param('id') id: string,
-    @TenantConnection() connection: Connection
-  ) {
-    await this.userService.deleteUser(connection, id);
+  async deleteUser(@Param('id') id: string) {
+    await this.userService.deleteUser(id);
     return { message: 'User deleted successfully' };
   }
 }

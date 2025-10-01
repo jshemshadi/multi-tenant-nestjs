@@ -1,62 +1,50 @@
 import { Injectable } from '@nestjs/common';
-import { Connection } from 'mongoose';
-import { User } from '../entities/user.entity';
-import { UserRepository } from '../database/repositories/user.repository';
-import { RepositoryFactory } from '../database/repositories/repository.factory';
+import { Model } from 'mongoose';
+import { User, UserDocument } from '../entities/user.entity';
+import { DynamicModelProvider } from '../database/dynamic-model.provider';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly repositoryFactory: RepositoryFactory) {}
+  constructor(private readonly dynamicModelProvider: DynamicModelProvider) {}
 
-  async createUser(
-    connection: Connection,
-    userData: Partial<User>
-  ): Promise<User> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.create(userData);
+  async createUser(userData: Partial<User>): Promise<User> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    const user = new userModel(userData);
+    return await user.save();
   }
 
-  async getAllUsers(connection: Connection): Promise<User[]> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.findUsersWithOrders();
+  async getAllUsers(): Promise<User[]> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    return await userModel.find().populate('orders').exec();
   }
 
-  async getUserById(connection: Connection, id: string): Promise<User | null> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.findUserWithOrdersById(id);
+  async getUserById(id: string): Promise<User | null> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    return await userModel.findById(id).populate('orders').exec();
   }
 
-  async getUserByEmail(
-    connection: Connection,
-    email: string
-  ): Promise<User | null> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.findByEmail(email);
+  async getUserByEmail(email: string): Promise<User | null> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    return await userModel.findOne({ email }).populate('orders').exec();
   }
 
   async updateUser(
-    connection: Connection,
     id: string,
     updateData: Partial<User>
   ): Promise<User | null> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.findByIdAndUpdate(id, updateData);
+    const userModel = this.dynamicModelProvider.getUserModel();
+    return await userModel
+      .findByIdAndUpdate(id, updateData, { new: true })
+      .exec();
   }
 
-  async deleteUser(connection: Connection, id: string): Promise<void> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    await userRepository.findByIdAndDelete(id);
+  async deleteUser(id: string): Promise<void> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    await userModel.findByIdAndDelete(id).exec();
   }
 
-  async getActiveUsers(connection: Connection): Promise<User[]> {
-    const userRepository =
-      this.repositoryFactory.createUserRepository(connection);
-    return await userRepository.findActiveUsers();
+  async getActiveUsers(): Promise<User[]> {
+    const userModel = this.dynamicModelProvider.getUserModel();
+    return await userModel.find({ isActive: true }).populate('orders').exec();
   }
 }

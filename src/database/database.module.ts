@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseService } from './database.service';
 import { Tenant, TenantSchema } from '../entities/tenant.entity';
-import { RepositoryFactory } from './repositories/repository.factory';
+import { DynamicModelProvider } from './dynamic-model.provider';
 import { SmartConnectionManager } from './smart-connection-manager';
 import { ConnectionLifecycleManager } from './connection-lifecycle-manager';
 import { ConnectionCache } from './connection-cache';
@@ -23,7 +23,7 @@ import { ConnectionPoolOptimizer } from './connection-pool-optimizer';
   ],
   providers: [
     DatabaseService,
-    RepositoryFactory,
+    DynamicModelProvider,
     SmartConnectionManager,
     ConnectionLifecycleManager,
     ConnectionCache,
@@ -32,7 +32,7 @@ import { ConnectionPoolOptimizer } from './connection-pool-optimizer';
   ],
   exports: [
     DatabaseService,
-    RepositoryFactory,
+    DynamicModelProvider,
     SmartConnectionManager,
     ConnectionLifecycleManager,
     ConnectionCache,

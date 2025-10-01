@@ -4,8 +4,6 @@ import { Model } from 'mongoose';
 import { Tenant, TenantDocument } from '../entities/tenant.entity';
 import { RedisService } from '../redis/redis.service';
 import { DatabaseService } from '../database/database.service';
-import { TenantRepository } from '../database/repositories/tenant.repository';
-import { RepositoryFactory } from '../database/repositories/repository.factory';
 
 @Injectable()
 export class TenantService {
@@ -13,8 +11,7 @@ export class TenantService {
     @InjectModel(Tenant.name)
     private readonly tenantModel: Model<TenantDocument>,
     private readonly redisService: RedisService,
-    private readonly databaseService: DatabaseService,
-    private readonly repositoryFactory: RepositoryFactory
+    private readonly databaseService: DatabaseService
   ) {}
 
   async createTenant(tenantData: Partial<Tenant>): Promise<Tenant> {

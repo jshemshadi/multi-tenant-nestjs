@@ -10,18 +10,13 @@ import {
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { Order, OrderStatus } from '../entities/order.entity';
-import { TenantConnection } from '../database/decorators/connection.decorator';
-import { Connection } from 'mongoose';
 
 @Controller('orders')
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Post()
-  async createOrder(
-    @Body() orderData: Partial<Order>,
-    @TenantConnection() connection: Connection
-  ) {
+  async createOrder(@Body() orderData: Partial<Order>) {
     // Validate required fields
     if (!orderData.userId || !orderData.productId || !orderData.quantity) {
       throw new BadRequestException(
@@ -33,66 +28,48 @@ export class OrderController {
       throw new BadRequestException('Quantity must be greater than 0');
     }
 
-    return await this.orderService.createOrder(connection, orderData);
+    return await this.orderService.createOrder(orderData);
   }
 
   @Get()
-  async getAllOrders(@TenantConnection() connection: Connection) {
-    return await this.orderService.getAllOrders(connection);
+  async getAllOrders() {
+    return await this.orderService.getAllOrders();
   }
 
   @Get('user/:userId')
-  async getOrdersByUser(
-    @Param('userId') userId: string,
-    @TenantConnection() connection: Connection
-  ) {
-    return await this.orderService.getOrdersByUser(connection, userId);
+  async getOrdersByUser(@Param('userId') userId: string) {
+    return await this.orderService.getOrdersByUser(userId);
   }
 
   @Get('status/:status')
-  async getOrdersByStatus(
-    @Param('status') status: OrderStatus,
-    @TenantConnection() connection: Connection
-  ) {
-    return await this.orderService.getOrdersByStatus(connection, status);
+  async getOrdersByStatus(@Param('status') status: OrderStatus) {
+    return await this.orderService.getOrdersByStatus(status);
   }
 
   @Get(':id')
-  async getOrder(
-    @Param('id') id: string,
-    @TenantConnection() connection: Connection
-  ) {
-    return await this.orderService.getOrderById(connection, id);
+  async getOrder(@Param('id') id: string) {
+    return await this.orderService.getOrderById(id);
   }
 
   @Put(':id')
   async updateOrder(
     @Param('id') id: string,
-    @Body() updateData: Partial<Order>,
-    @TenantConnection() connection: Connection
+    @Body() updateData: Partial<Order>
   ) {
-    return await this.orderService.updateOrder(connection, id, updateData);
+    return await this.orderService.updateOrder(id, updateData);
   }
 
   @Put(':id/status')
   async updateOrderStatus(
     @Param('id') id: string,
-    @Body() body: { status: OrderStatus },
-    @TenantConnection() connection: Connection
+    @Body() body: { status: OrderStatus }
   ) {
-    return await this.orderService.updateOrderStatus(
-      connection,
-      id,
-      body.status
-    );
+    return await this.orderService.updateOrderStatus(id, body.status);
   }
 
   @Delete(':id')
-  async deleteOrder(
-    @Param('id') id: string,
-    @TenantConnection() connection: Connection
-  ) {
-    await this.orderService.deleteOrder(connection, id);
+  async deleteOrder(@Param('id') id: string) {
+    await this.orderService.deleteOrder(id);
     return { message: 'Order deleted successfully' };
   }
 }

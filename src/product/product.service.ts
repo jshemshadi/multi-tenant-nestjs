@@ -1,75 +1,60 @@
 import { Injectable } from '@nestjs/common';
-import { Connection } from 'mongoose';
+import { Model } from 'mongoose';
 import { Product } from '../entities/product.entity';
-import { ProductRepository } from '../database/repositories/product.repository';
-import { RepositoryFactory } from '../database/repositories/repository.factory';
+import { DynamicModelProvider } from '../database/dynamic-model.provider';
 
 @Injectable()
 export class ProductService {
-  constructor(private readonly repositoryFactory: RepositoryFactory) {}
+  constructor(private readonly dynamicModelProvider: DynamicModelProvider) {}
 
-  async createProduct(
-    connection: Connection,
-    productData: Partial<Product>
-  ): Promise<Product> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.create(productData);
+  async createProduct(productData: Partial<Product>): Promise<Product> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    const product = new productModel(productData);
+    return await product.save();
   }
 
-  async getAllProducts(connection: Connection): Promise<Product[]> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.findProductsWithOrders();
+  async getAllProducts(): Promise<Product[]> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel.find().populate('orders').exec();
   }
 
-  async getProductById(
-    connection: Connection,
-    id: string
-  ): Promise<Product | null> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.findProductWithOrdersById(id);
+  async getProductById(id: string): Promise<Product | null> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel.findById(id).populate('orders').exec();
   }
 
   async updateProduct(
-    connection: Connection,
     id: string,
     updateData: Partial<Product>
   ): Promise<Product | null> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.findByIdAndUpdate(id, updateData);
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel
+      .findByIdAndUpdate(id, updateData, { new: true })
+      .exec();
   }
 
-  async deleteProduct(connection: Connection, id: string): Promise<void> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    await productRepository.findByIdAndDelete(id);
+  async deleteProduct(id: string): Promise<void> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    await productModel.findByIdAndDelete(id).exec();
   }
 
-  async getActiveProducts(connection: Connection): Promise<Product[]> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.findActiveProducts();
+  async getActiveProducts(): Promise<Product[]> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel
+      .find({ isActive: true })
+      .populate('orders')
+      .exec();
   }
 
-  async getProductsByCategory(
-    connection: Connection,
-    category: string
-  ): Promise<Product[]> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.findByCategory(category);
+  async getProductsByCategory(category: string): Promise<Product[]> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel.find({ category }).populate('orders').exec();
   }
 
-  async updateStock(
-    connection: Connection,
-    id: string,
-    quantity: number
-  ): Promise<Product | null> {
-    const productRepository =
-      this.repositoryFactory.createProductRepository(connection);
-    return await productRepository.updateStock(id, quantity);
+  async updateStock(id: string, quantity: number): Promise<Product | null> {
+    const productModel = this.dynamicModelProvider.getProductModel();
+    return await productModel
+      .findByIdAndUpdate(id, { $inc: { stock: quantity } }, { new: true })
+      .exec();
   }
 }
