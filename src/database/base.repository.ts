@@ -19,6 +19,9 @@ export abstract class BaseRepository<T extends Document> {
   }
 
   async findById(id: string): Promise<T | null> {
+    if (!id || id === 'undefined' || id === 'null') {
+      throw new Error('Invalid ID provided to findById');
+    }
     return await this.model.findById(id).exec();
   }
 
@@ -35,6 +38,9 @@ export abstract class BaseRepository<T extends Document> {
     update: UpdateQuery<T>,
     options: any = { new: true }
   ): Promise<T | null> {
+    if (!id || id === 'undefined' || id === 'null') {
+      throw new Error('Invalid ID provided to findByIdAndUpdate');
+    }
     return (await this.model
       .findByIdAndUpdate(id, update, options)
       .exec()) as T | null;
@@ -51,6 +57,9 @@ export abstract class BaseRepository<T extends Document> {
   }
 
   async findByIdAndDelete(id: string): Promise<T | null> {
+    if (!id || id === 'undefined' || id === 'null') {
+      throw new Error('Invalid ID provided to findByIdAndDelete');
+    }
     return await this.model.findByIdAndDelete(id).exec();
   }
 

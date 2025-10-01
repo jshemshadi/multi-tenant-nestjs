@@ -3,6 +3,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseService } from './database.service';
 import { Tenant, TenantSchema } from '../entities/tenant.entity';
 import { RepositoryFactory } from './repositories/repository.factory';
+import { SmartConnectionManager } from './smart-connection-manager';
+import { ConnectionLifecycleManager } from './connection-lifecycle-manager';
+import { ConnectionCache } from './connection-cache';
+import { AutoCleanupManager } from './auto-cleanup-manager';
+import { ConnectionPoolOptimizer } from './connection-pool-optimizer';
 
 @Module({
   imports: [
@@ -16,7 +21,23 @@ import { RepositoryFactory } from './repositories/repository.factory';
     ),
     MongooseModule.forFeature([{ name: Tenant.name, schema: TenantSchema }]),
   ],
-  providers: [DatabaseService, RepositoryFactory],
-  exports: [DatabaseService, RepositoryFactory],
+  providers: [
+    DatabaseService,
+    RepositoryFactory,
+    SmartConnectionManager,
+    ConnectionLifecycleManager,
+    ConnectionCache,
+    AutoCleanupManager,
+    ConnectionPoolOptimizer,
+  ],
+  exports: [
+    DatabaseService,
+    RepositoryFactory,
+    SmartConnectionManager,
+    ConnectionLifecycleManager,
+    ConnectionCache,
+    AutoCleanupManager,
+    ConnectionPoolOptimizer,
+  ],
 })
 export class DatabaseModule {}

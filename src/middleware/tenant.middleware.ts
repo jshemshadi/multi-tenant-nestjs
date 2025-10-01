@@ -1,10 +1,12 @@
-import { Injectable, NestMiddleware } from '@nestjs/common';
+import { Injectable, NestMiddleware, Logger } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { RedisService } from '../redis/redis.service';
 import { DatabaseService } from '../database/database.service';
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
+  private readonly logger = new Logger(TenantMiddleware.name);
+
   constructor(
     private readonly redisService: RedisService,
     private readonly databaseService: DatabaseService
@@ -62,9 +64,54 @@ export class TenantMiddleware implements NestMiddleware {
             3600
           );
         }
+      } else {
+        // Clean up invalid cached data
+        try {
+          JSON.parse(tenantConfig);
+        } catch (error) {
+          this.logger.warn('Invalid cached tenant config, recreating...');
+
+          const defaultConfig = {
+            id: tenantId || 'default',
+            domain: domain || 'localhost',
+            databaseUrl:
+              process.env.DEFAULT_DATABASE_URL ||
+              'mongodb://localhost:27017/default_db',
+            settings: {},
+          };
+
+          tenantConfig = JSON.stringify(defaultConfig);
+
+          // Update cache with valid data
+          await this.redisService.set(tenantKey, tenantConfig, 3600);
+
+          if (tenantId && domain) {
+            await this.redisService.set(
+              `tenant:domain:${domain}`,
+              tenantConfig,
+              3600
+            );
+          }
+        }
       }
 
-      const tenant = JSON.parse(tenantConfig);
+      let tenant;
+      try {
+        tenant = JSON.parse(tenantConfig);
+      } catch (error) {
+        this.logger.error('Failed to parse tenant config:', error);
+        this.logger.error('Tenant config value:', tenantConfig);
+
+        // Create a fallback tenant config
+        tenant = {
+          id: tenantId || 'default',
+          domain: domain || 'localhost',
+          databaseUrl:
+            process.env.DEFAULT_DATABASE_URL ||
+            'mongodb://localhost:27017/default_db',
+          settings: {},
+        };
+      }
 
       // Get or create database connection for this tenant
       const connection = await this.databaseService.getConnection(

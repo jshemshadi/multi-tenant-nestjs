@@ -22,6 +22,9 @@ export class UserRepository extends BaseRepository<UserDocument> {
   }
 
   async findUserWithOrdersById(id: string): Promise<User | null> {
+    if (!id || id === 'undefined' || id === 'null') {
+      throw new Error('Invalid ID provided to findUserWithOrdersById');
+    }
     return await this.model.findById(id).populate('orders').exec();
   }
 }

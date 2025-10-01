@@ -26,6 +26,9 @@ export class ProductRepository extends BaseRepository<ProductDocument> {
   }
 
   async findProductWithOrdersById(id: string): Promise<Product | null> {
+    if (!id || id === 'undefined' || id === 'null') {
+      throw new Error('Invalid ID provided to findProductWithOrdersById');
+    }
     return await this.model.findById(id).populate('orders').exec();
   }
 

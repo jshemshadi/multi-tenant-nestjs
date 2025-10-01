@@ -36,12 +36,17 @@ scenarios:
             - json: '$.id'
               as: 'userId'
               strict: false
+          expect:
+            - statusCode: 201
+            - hasProperty: 'id'
       - get:
           url: '/users/{{ userId }}'
+          ifTrue: '{{ userId }}'
       - put:
           url: '/users/{{ userId }}'
           json:
             firstName: 'UpdatedUser{{ $randomInt(1, 1000) }}'
+          ifTrue: '{{ userId }}'
 
   - name: 'Product Operations'
     weight: 30
@@ -58,12 +63,17 @@ scenarios:
             - json: '$.id'
               as: 'productId'
               strict: false
+          expect:
+            - statusCode: 201
+            - hasProperty: 'id'
       - get:
           url: '/products/{{ productId }}'
+          ifTrue: '{{ productId }}'
       - put:
           url: '/products/{{ productId }}/stock'
           json:
             quantity: '{{ $randomInt(-10, 20) }}'
+          ifTrue: '{{ productId }}'
 
   - name: 'Order Operations'
     weight: 40
@@ -78,6 +88,9 @@ scenarios:
             - json: '$.id'
               as: 'orderUserId'
               strict: false
+          expect:
+            - statusCode: 201
+            - hasProperty: 'id'
       - post:
           url: '/products'
           json:
@@ -90,6 +103,9 @@ scenarios:
             - json: '$.id'
               as: 'orderProductId'
               strict: false
+          expect:
+            - statusCode: 201
+            - hasProperty: 'id'
       - post:
           url: '/orders'
           json:
@@ -100,12 +116,17 @@ scenarios:
             - json: '$.id'
               as: 'orderId'
               strict: false
+          expect:
+            - statusCode: 201
+            - hasProperty: 'id'
       - get:
           url: '/orders/{{ orderId }}'
+          ifTrue: '{{ orderId }}'
       - put:
           url: '/orders/{{ orderId }}/status'
           json:
             status: 'confirmed'
+          ifTrue: '{{ orderId }}'
 
   - name: 'Multi-Tenant Test'
     weight: 10
